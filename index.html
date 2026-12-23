@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FAF8F4" id="meta-theme-color" />
+  <meta name="description" content="kejioo. — Keep running." />
+  <title>kejioo.</title>
+  <script>
+    (function () {
+      var T = ['sketch', 'night', 'pixel', 'coast'];
+      var q = new URLSearchParams(location.search).get('theme');
+      var th = (q && T.indexOf(q) !== -1) ? q : null;
+      if (!th) {
+        try {
+          var s = localStorage.getItem('kejioo_theme');
+          if (s && T.indexOf(s) !== -1) th = s;
+        } catch (e) {}
+      }
+      if (!th) {
+        var h = new Date().getHours();
+        th = (h >= 5 && h < 12) ? 'coast' : (h >= 12 && h < 19 ? 'sketch' : 'night');
+      }
+      document.documentElement.setAttribute('data-theme', th);
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A1918'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23FAF8F4'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --fg: #262422;
+      --muted: #8E887F;
+      --border: rgba(38, 36, 34, 0.12);
+      --pill-bg: rgba(38, 36, 34, 0.045);
+      --pill-hover: rgba(38, 36, 34, 0.09);
+      --font-brand: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", serif;
+      --font-quote: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    html[data-theme="sketch"] {
+      --bg: #FAF8F4;
+      --fg: #262422;
+      --muted: #8E887F;
+      --border: rgba(38, 36, 34, 0.13);
+      --pill-bg: rgba(38, 36, 34, 0.04);
+      --pill-hover: rgba(38, 36, 34, 0.09);
+      --font-brand: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+      --font-quote: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+    }
+
+    html[data-theme="night"] {
+      --bg: #080B12;
+      --fg: #E6EDF8;
+      --muted: #7C8CA8;
+      --border: rgba(210, 228, 255, 0.16);
+      --pill-bg: rgba(210, 228, 255, 0.06);
+      --pill-hover: rgba(210, 228, 255, 0.14);
+      --font-brand: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", sans-serif;
+      --font-quote: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", sans-serif;
+    }
+
+    html[data-theme="pixel"] {
+      --bg: #F3F6F4;
+      --fg: #1F2622;
+      --muted: #7D8B83;
+      --border: rgba(31, 38, 34, 0.14);
+      --pill-bg: rgba(31, 38, 34, 0.05);
+      --pill-hover: rgba(31, 38, 34, 0.11);
+      --font-brand: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --font-quote: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    html[data-theme="coast"] {
+      --bg: #FAF9F6;
+      --fg: #2B2A28;
+      --muted: #8F8A82;
+      --border: rgba(43, 42, 40, 0.12);
+      --pill-bg: rgba(43, 42, 40, 0.04);
+      --pill-hover: rgba(43, 42, 40, 0.09);
+      --font-brand: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+      --font-quote: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-ui);
+      transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    /* Subtle paper grain for sketch & coast themes */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      mix-blend-mode: multiply;
+    }
+    html[data-theme="sketch"] .paper-grain { opacity: 0.05; }
+    html[data-theme="coast"] .paper-grain { opacity: 0.028; }
+
+    /* Full viewport stage */
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      cursor: pointer;
+      transition: opacity 0.28s ease;
+    }
+    #stage-wrap.fading {
+      opacity: 0;
+    }
+    #stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Minimal Top Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(20px, 3.2vw, 34px) clamp(22px, 4vw, 48px);
+      pointer-events: none;
+    }
+
+    .brand {
+      pointer-events: auto;
+      font-family: var(--font-brand);
+      font-size: clamp(19px, 2vw, 24px);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--fg);
+      text-decoration: none;
+      opacity: 0.92;
+      transition: opacity 0.25s ease, color 0.45s ease;
+    }
+    html[data-theme="pixel"] .brand {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand:hover {
+      opacity: 1;
+    }
+
+    /* Theme switcher: 4 minimal tactile dots */
+    .switcher {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .theme-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
+    }
+    .theme-btn:hover {
+      background: var(--pill-hover);
+      color: var(--fg);
+    }
+    .theme-btn:active {
+      transform: scale(0.95);
+    }
+    .theme-btn.active {
+      background: var(--pill-hover);
+      color: var(--fg);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .theme-btn.active .dot {
+      transform: scale(1.18);
+    }
+    .dot-sketch { background: #3D3832; }
+    .dot-night  { background: #5CA4FF; box-shadow: 0 0 8px rgba(92, 164, 255, 0.65); }
+    .dot-pixel  { background: #E4544C; border-radius: 2px; }
+    .dot-coast  { background: linear-gradient(135deg, #7AB4EA 0%, #F5BE74 100%); }
+
+    .theme-label {
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 560px) {
+      .theme-label {
+        display: none;
+      }
+      .theme-btn.active .theme-label {
+        display: inline;
+      }
+      .theme-btn {
+        padding: 0 8px;
+      }
+    }
+
+    /* Bottom minimalist editorial copy */
+    footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: clamp(30px, 8.5vh, 92px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      padding: 0 24px;
+      text-align: center;
+      transition: bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="coast"] footer {
+      bottom: clamp(24px, 6.2vh, 66px);
+    }
+
+    .quote {
+      font-family: var(--font-quote);
+      font-size: clamp(22px, 2.7vw, 31px);
+      font-weight: 400;
+      letter-spacing: 0.015em;
+      color: var(--fg);
+      opacity: 0.92;
+      transition: color 0.45s ease, letter-spacing 0.45s ease;
+    }
+    html[data-theme="night"] .quote {
+      font-size: clamp(19px, 2.1vw, 24px);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      opacity: 0.88;
+      text-shadow: 0 0 24px rgba(140, 190, 255, 0.25);
+    }
+    html[data-theme="pixel"] .quote {
+      font-size: clamp(20px, 2.3vw, 26px);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .sub-hint {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.62;
+      min-height: 16px;
+      transition: opacity 0.35s ease, color 0.45s ease;
+    }
+    html[data-theme="pixel"] .sub-hint {
+      font-family: var(--font-quote);
+      opacity: 0.72;
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header>
+    <a class="brand" href="/" aria-label="kejioo home">kejioo.</a>
+    <nav class="switcher" aria-label="切换主题风格">
+      <button class="theme-btn" data-set-theme="sketch" title="暖白极简手绘 (1)">
+        <span class="dot dot-sketch"></span>
+        <span class="theme-label">手绘</span>
+      </button>
+      <button class="theme-btn" data-set-theme="night" title="暗夜追光剪影 (2)">
+        <span class="dot dot-night"></span>
+        <span class="theme-label">暗夜</span>
+      </button>
+      <button class="theme-btn" data-set-theme="pixel" title="精致像素极客 (3)">
+        <span class="dot dot-pixel"></span>
+        <span class="theme-label">像素</span>
+      </button>
+      <button class="theme-btn" data-set-theme="coast" title="治愈海风胶片 (4)">
+        <span class="dot dot-coast"></span>
+        <span class="theme-label">海风</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="stage-wrap" title="点击或按空格键跳跃">
+    <canvas id="stage"></canvas>
+  </main>
+
+  <footer>
+    <p class="quote" id="quote-text">Keep running.</p>
+    <p class="sub-hint" id="sub-hint">TAP OR SPACE TO JUMP</p>
+  </footer>
+
+  <script>
+  (() => {
+    const THEMES = ['sketch', 'night', 'pixel', 'coast'];
+    const META_COLORS = {
+      sketch: '#FAF8F4',
+      night:  '#080B12',
+      pixel:  '#F3F6F4',
+      coast:  '#FAF9F6'
+    };
+    const HINTS = {
+      sketch: '一直在路上',
+      night:  'STILL IN MOTION',
+      pixel:  'SPACE OR TAP TO JUMP',
+      coast:  '迎着风，向前跑'
+    };
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const stageWrap = document.getElementById('stage-wrap');
+    const metaTheme = document.getElementById('meta-theme-color');
+    const subHintEl = document.getElementById('sub-hint');
+    const buttons = Array.from(document.querySelectorAll('[data-set-theme]'));
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function getAutoThemeByHour() {
+      const h = new Date().getHours();
+      if (h >= 5 && h < 12) return 'coast';
+      if (h >= 12 && h < 19) return 'sketch';
+      return 'night';
+    }
+
+    function getInitialTheme() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('theme');
+      if (q && THEMES.includes(q)) return q;
+      try {
+        const saved = localStorage.getItem('kejioo_theme');
+        if (saved && THEMES.includes(saved)) return saved;
+      } catch (_) {}
+      return getAutoThemeByHour();
+    }
+
+    let currentTheme = getInitialTheme();
+
+    // Shared runner jump & pointer state
+    const runner = {
+      y: 0,
+      vy: 0,
+      onGround: true,
+      jumpCount: 0,
+      phase: 0
+    };
+
+    const pointer = { x: -999, y: -999, active: false };
+
+    function triggerJump() {
+      if (runner.onGround) {
+        runner.vy = -540;
+        runner.onGround = false;
+        runner.jumpCount++;
+        spawnJumpBurst();
+      } else if (runner.y < -10 && runner.vy > -180 && runner.jumpCount < 2) {
+        // gentle double-hop feel
+        runner.vy = -420;
+        runner.jumpCount++;
+        spawnJumpBurst();
+      }
+    }
+
+    function applyTheme(name, persist = true, animate = true) {
+      if (!THEMES.includes(name)) return;
+      const changed = name !== currentTheme;
+      const doSwitch = () => {
+        currentTheme = name;
+        document.documentElement.setAttribute('data-theme', name);
+        metaTheme.setAttribute('content', META_COLORS[name]);
+        subHintEl.textContent = HINTS[name];
+        buttons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setTheme === name);
+        });
+        if (persist) {
+          try { localStorage.setItem('kejioo_theme', name); } catch (_) {}
+        }
+        resetParticlesForTheme();
+      };
+
+      if (animate && changed) {
+        stageWrap.classList.add('fading');
+        setTimeout(() => {
+          doSwitch();
+          stageWrap.classList.remove('fading');
+        }, 210);
+      } else {
+        doSwitch();
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyTheme(btn.dataset.setTheme, true, true);
+      });
+    });
+
+    stageWrap.addEventListener('click', () => triggerJump());
+    stageWrap.addEventListener('mousemove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      if (currentTheme === 'night' && Math.random() < 0.45) {
+        nightCursorSparks.push({
+          x: e.clientX + (Math.random() - 0.5) * 6,
+          y: e.clientY + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 24 - 14,
+          vy: (Math.random() - 0.5) * 20 - 8,
+          r: 0.9 + Math.random() * 1.4,
+          life: 1
+        });
+      }
+    });
+    stageWrap.addEventListener('mouseleave', () => { pointer.active = false; });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        triggerJump();
+      } else if (e.key === '1') {
+        applyTheme('sketch', true, true);
+      } else if (e.key === '2') {
+        applyTheme('night', true, true);
+      } else if (e.key === '3') {
+        applyTheme('pixel', true, true);
+      } else if (e.key === '4') {
+        applyTheme('coast', true, true);
+      }
+    });
+
+    // =========================================================================
+    //  SHARED PARTICLES & SCENE DATA
+    // =========================================================================
+    const sketchDust = [];
+    const sketchWind = [];
+    const sketchClouds = [
+      { x: 0.14, y: 0.34, s: 1.05, spd: 0.0055 },
+      { x: 0.78, y: 0.42, s: 0.85, spd: 0.0042 },
+      { x: 0.48, y: 0.25, s: 0.65, spd: 0.0034 }
+    ];
+
+    const nightStars = Array.from({ length: 78 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.54,
+      r: 0.55 + Math.random() * 1.35,
+      tw: Math.random() * Math.PI * 2,
+      spd: 0.8 + Math.random() * 1.8
+    }));
+    const nightTrail = [];
+    const nightCursorSparks = [];
+    let shootingStar = null;
+
+    const pixelParticles = [];
+    const pixelClouds = [
+      { x: 0.24, y: 0.31, s: 1.0, spd: 0.009 },
+      { x: 0.74, y: 0.24, s: 0.8, spd: 0.006 }
+    ];
+
+    const coastMotes = Array.from({ length: 34 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: -0.025 - Math.random() * 0.04,
+      vy: (Math.random() - 0.5) * 0.012,
+      r: 1.0 + Math.random() * 2.1,
+      a: 0.25 + Math.random() * 0.55
+    }));
+    const coastGrass = Array.from({ length: 165 }, (_, i) => ({
+      u: i / 164 + (Math.random() - 0.5) * 0.005,
+      h: 10 + Math.random() * 24,
+      lean: 0.15 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2,
+      shade: Math.random()
+    }));
+
+    function resetParticlesForTheme() {
+      sketchDust.length = 0;
+      sketchWind.length = 0;
+      nightTrail.length = 0;
+      pixelParticles.length = 0;
+    }
+
+    function spawnJumpBurst() {
+      if (currentTheme === 'sketch') {
+        for (let i = 0; i < 6; i++) {
+          sketchDust.push({
+            x: W * 0.5 + (Math.random() - 0.5) * 26,
+            y: getGroundY() - 2,
+            vx: -40 - Math.random() * 80,
+            vy: -12 - Math.random() * 35,
+            r: 2.5 + Math.random() * 4.5,
+            life: 1
+          });
+        }
+      } else if (currentTheme === 'night') {
+        for (let i = 0; i < 14; i++) {
+          nightTrail.push({
+            x: W * 0.5 + (Math.random() - 0.5) * 18,
+            y: getGroundY() - 4,
+            vx: -40 - Math.random() * 140,
+            vy: -20 - Math.random() * 90,
+            r: 1 + Math.random() * 2,
+            life: 1,
+            cyan: Math.random() > 0.35
+          });
+        }
+      } else if (currentTheme === 'pixel') {
+        for (let i = 0; i < 7; i++) {
+          pixelParticles.push({
+            x: 0,
+            y: 0,
+            vx: -24 - Math.random() * 40,
+            vy: -15 - Math.random() * 32,
+            life: 1,
+            color: i % 2 === 0 ? '#9AA9A0' : '#E4544C'
+          });
+        }
+      }
+    }
+
+    function getGroundY() {
+      if (currentTheme === 'night') return H * 0.54;
+      if (currentTheme === 'pixel') return H * 0.62;
+      if (currentTheme === 'coast') return H * 0.72;
+      return H * 0.58;
+    }
+
+    // =========================================================================
+    //  ARTICULATED EDITORIAL RUNNER KINEMATICS (Themes 1, 2, 4)
+    // =========================================================================
+    function computePose(phase, inAir, vy) {
+      // Smooth athletic running cycle
+      const s1 = Math.sin(phase);
+      const c1 = Math.cos(phase);
+      const s2 = Math.sin(phase + Math.PI);
+      const c2 = Math.cos(phase + Math.PI);
+
+      // Vertical bounce peaks twice per stride
+      const bounce = inAir ? 0 : -Math.abs(Math.sin(phase)) * 7.5;
+      const lean = inAir ? (vy < 0 ? 0.24 : 0.14) : 0.21 + 0.03 * Math.cos(phase * 2);
+
+      function legAngles(s, c) {
+        if (inAir) {
+          // Graceful mid-air leap split
+          const split = s > 0 ? 0.68 : -0.58;
+          const knee = s > 0 ? 0.55 : 0.95;
+          return { hip: split, knee };
+        }
+        const hip = s * 0.72 + 0.06;
+        // Knee bends most during forward swing & recovery
+        const knee = 0.22 + Math.max(0, -c) * 0.98 + Math.max(0, -s) * 0.25;
+        return { hip, knee };
+      }
+
+      function armAngles(s, c) {
+        if (inAir) {
+          return { shoulder: -s * 0.65, elbow: -0.95 };
+        }
+        const shoulder = -s * 0.68;
+        const elbow = -0.85 - Math.max(0, -s) * 0.45;
+        return { shoulder, elbow };
+      }
+
+      return {
+        bounce,
+        lean,
+        legA: legAngles(s1, c1),
+        legB: legAngles(s2, c2),
+        armA: armAngles(s1, c1),
+        armB: armAngles(s2, c2)
+      };
+    }
+
+    function solveLimb(ox, oy, len1, len2, a1, a2) {
+      const mx = ox + Math.sin(a1) * len1;
+      const my = oy + Math.cos(a1) * len1;
+      const ex = mx + Math.sin(a1 - a2) * len2;
+      const ey = my + Math.cos(a1 - a2) * len2;
+      return { mx, my, ex, ey };
+    }
+
+    // Draw tapered organic limb segment (solid quad + rounded end caps, zero holes)
+    function drawTaperedLimb(x1, y1, x2, y2, w1, w2, fill, stroke, lw = 1.2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * w1, y1 + ny * w1);
+        ctx.lineTo(x2 + nx * w2, y2 + ny * w2);
+        ctx.lineTo(x2 - nx * w2, y2 - ny * w2);
+        ctx.lineTo(x1 - nx * w1, y1 - ny * w1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x1, y1, w1, 0, Math.PI * 2);
+        ctx.arc(x2, y2, w2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * w1, y1 + ny * w1);
+        ctx.lineTo(x2 + nx * w2, y2 + ny * w2);
+        ctx.moveTo(x1 - nx * w1, y1 - ny * w1);
+        ctx.lineTo(x2 - nx * w2, y2 - ny * w2);
+        ctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    //  THEME 1: WARM PAPER HAND-DRAWN SKETCH (暖白极简手绘风)
+    // =========================================================================
+    function renderSketch(t, dt) {
+      const gY = getGroundY();
+      const scale = Math.min(Math.max(Math.min(W, H) / 560, 0.85), 1.38);
+
+      // Clean warm archival canvas
+      ctx.fillStyle = '#FAF8F4';
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft watercolor drifting clouds
+      sketchClouds.forEach(c => {
+        c.x -= c.spd * dt;
+        if (c.x < -0.22) c.x = 1.22;
+        const cx = c.x * W;
+        const cy = c.y * H;
+        const cs = c.s * scale * 52;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(222, 214, 202, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, cs * 1.45, cs * 0.34, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - cs * 0.48, cy - cs * 0.16, cs * 0.65, cs * 0.36, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + cs * 0.32, cy - cs * 0.22, cs * 0.76, cs * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate graphite top outline
+        ctx.strokeStyle = 'rgba(130, 122, 112, 0.20)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx - cs * 0.46, cy - cs * 0.14, cs * 0.45, Math.PI * 1.05, Math.PI * 1.82);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + cs * 0.32, cy - cs * 0.18, cs * 0.56, Math.PI * 1.15, Math.PI * 1.9);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Parallax sketched distant hills
+      const drawHillLayer = (scrollSpeed, amp, freq, baseOffset, fillCol, strokeCol) => {
+        const shift = t * scrollSpeed;
+        ctx.beginPath();
+        ctx.moveTo(0, gY);
+        for (let x = 0; x <= W + 24; x += 20) {
+          const u = (x + shift) * freq;
+          const h = Math.max(0,
+            Math.sin(u) * amp * 0.6 +
+            Math.sin(u * 2.17 + 1.4) * amp * 0.35 +
+            Math.cos(u * 0.63) * amp * 0.25 + baseOffset
+          );
+          ctx.lineTo(x, gY - h);
+        }
+        ctx.lineTo(W, gY);
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+      };
+
+      drawHillLayer(18, 28 * scale, 0.0042, 6, 'rgba(218, 212, 202, 0.34)', 'rgba(140, 134, 124, 0.24)');
+      drawHillLayer(38, 17 * scale, 0.0068, 1, 'rgba(208, 201, 190, 0.38)', 'rgba(110, 104, 96, 0.30)');
+
+      // Single crisp hand-drawn horizon line (centered with gentle fades at edges)
+      const hMargin = Math.max(24, W * 0.06);
+      const gradLine = ctx.createLinearGradient(hMargin, 0, W - hMargin, 0);
+      gradLine.addColorStop(0, 'rgba(60, 56, 52, 0)');
+      gradLine.addColorStop(0.12, 'rgba(60, 56, 52, 0.42)');
+      gradLine.addColorStop(0.5, 'rgba(50, 46, 42, 0.62)');
+      gradLine.addColorStop(0.88, 'rgba(60, 56, 52, 0.42)');
+      gradLine.addColorStop(1, 'rgba(60, 56, 52, 0)');
+      ctx.strokeStyle = gradLine;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(hMargin, gY + 0.5);
+      ctx.lineTo(W - hMargin, gY + 0.5);
+      ctx.stroke();
+
+      // Subtle sketched ground pebbles scrolling past
+      const pebbleSpacing = 120;
+      const pShift = (t * 165) % pebbleSpacing;
+      ctx.strokeStyle = 'rgba(95, 89, 82, 0.28)';
+      ctx.lineWidth = 1;
+      for (let x = hMargin + pebbleSpacing - pShift; x < W - hMargin; x += pebbleSpacing) {
+        const edgeFade = Math.min(1, Math.min(x - hMargin, W - hMargin - x) / 90);
+        ctx.globalAlpha = edgeFade * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(x, gY + 4);
+        ctx.lineTo(x + 7, gY + 4);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Spawn subtle dust & ink wind strokes
+      if (runner.onGround && Math.random() < 0.28) {
+        sketchDust.push({
+          x: W * 0.5 - 12 * scale + (Math.random() - 0.5) * 14,
+          y: gY - 2 - Math.random() * 5,
+          vx: -75 - Math.random() * 55,
+          vy: -6 - Math.random() * 18,
+          r: 2 + Math.random() * 4,
+          life: 1
+        });
+      }
+      if (Math.random() < 0.14) {
+        sketchWind.push({
+          x: W * 0.5 - 35 * scale - Math.random() * 20,
+          y: gY - (30 + Math.random() * 68) * scale + runner.y * 0.5,
+          len: (24 + Math.random() * 44) * scale,
+          vx: -170 - Math.random() * 80,
+          life: 1
+        });
+      }
+
+      // Draw & update ink wind lines
+      for (let i = sketchWind.length - 1; i >= 0; i--) {
+        const w = sketchWind[i];
+        w.x += w.vx * dt;
+        w.life -= dt * 1.65;
+        if (w.life <= 0) { sketchWind.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(92, 86, 78, ${w.life * 0.28})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(w.x, w.y);
+        ctx.lineTo(w.x + w.len, w.y);
+        ctx.stroke();
+      }
+
+      // Draw & update pencil dust puffs
+      for (let i = sketchDust.length - 1; i >= 0; i--) {
+        const d = sketchDust[i];
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.r += dt * 4.5;
+        d.life -= dt * 1.45;
+        if (d.life <= 0) { sketchDust.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(105, 98, 90, ${d.life * 0.35})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 1.55);
+        ctx.stroke();
+      }
+
+      // Soft ground shadow under runner
+      const shadowScale = Math.max(0.35, 1 + runner.y / 260);
+      ctx.fillStyle = `rgba(48, 44, 40, ${0.12 * shadowScale})`;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, gY + 1.5, 22 * scale * shadowScale, 3.2 * scale * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw Editorial Hand-Drawn Runner
+      drawSketchRunner(W * 0.5, gY + runner.y, scale, t);
+    }
+
+    // Draw continuous articulated 2-segment limb without ugly internal joint seams
+    function drawContinuousLeg(x1, y1, mx, my, x2, y2, wHip, wKnee, wAnkle, fill, stroke, lw = 1.3) {
+      drawTaperedLimb(x1, y1, mx, my, wHip, wKnee, fill, null, 0);
+      drawTaperedLimb(mx, my, x2, y2, wKnee, wAnkle, fill, null, 0);
+      if (stroke) {
+        // Soft ink contour only along outer silhouette edges
+        ctx.save();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const seg = (ax, ay, bx, by, wa, wb) => {
+          const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1;
+          const nx = -dy / d, ny = dx / d;
+          ctx.beginPath();
+          ctx.moveTo(ax + nx * wa, ay + ny * wa);
+          ctx.lineTo(bx + nx * wb, by + ny * wb);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(ax - nx * wa, ay - ny * wa);
+          ctx.lineTo(bx - nx * wb, by - ny * wb);
+          ctx.stroke();
+        };
+        seg(x1, y1, mx, my, wHip, wKnee);
+        seg(mx, my, x2, y2, wKnee, wAnkle);
+        ctx.restore();
+      }
+    }
+
+    function drawSketchRunner(cx, groundY, s, t) {
+      const pose = computePose(runner.phase, !runner.onGround, runner.vy);
+      const hipX = cx;
+      const hipY = groundY - 46 * s + pose.bounce * s;
+      const torsoLen = 30 * s;
+      const shX = hipX + Math.sin(pose.lean) * torsoLen;
+      const shY = hipY - Math.cos(pose.lean) * torsoLen;
+      const headX = shX + Math.sin(pose.lean * 1.15) * 14 * s;
+      const headY = shY - Math.cos(pose.lean * 1.15) * 14 * s;
+
+      const ink = '#2A2724';
+      const pantFill = '#35322F';
+      const pantBack = '#55504A';
+      const shirtFill = '#FAF8F4';
+
+      // Solve limbs
+      const legBack = solveLimb(hipX - 2 * s, hipY, 24 * s, 23 * s, pose.legB.hip, pose.legB.knee);
+      const legFront = solveLimb(hipX + 1 * s, hipY, 24 * s, 23 * s, pose.legA.hip, pose.legA.knee);
+      const armBack = solveLimb(shX - 2 * s, shY + 2 * s, 16 * s, 15 * s, pose.armB.shoulder, pose.armB.elbow);
+      const armFront = solveLimb(shX + 1 * s, shY + 2 * s, 16 * s, 15 * s, pose.armA.shoulder, pose.armA.elbow);
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Back arm
+      drawContinuousLeg(shX - 2 * s, shY + 2 * s, armBack.mx, armBack.my, armBack.ex, armBack.ey, 4.1 * s, 3.2 * s, 2.2 * s, '#EFECE6', ink, 1.2 * s);
+
+      // Back leg (wide charcoal trousers, seamless knee)
+      drawContinuousLeg(hipX - 1 * s, hipY, legBack.mx, legBack.my, legBack.ex, legBack.ey, 6.4 * s, 5.2 * s, 3.8 * s, pantBack, ink, 1.25 * s);
+      drawShoe(legBack.ex, legBack.ey, pose.legB.hip - pose.legB.knee, s, '#EAE5DC', ink);
+
+      // Torso (airy hand-drawn white shirt with billowing back hem)
+      const flutter = Math.sin(t * 11) * 2.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(shX - 6 * s, shY + 1 * s);
+      ctx.quadraticCurveTo(shX + 8 * s, shY + 2 * s, hipX + 7 * s, hipY + 2 * s);
+      ctx.quadraticCurveTo(hipX - 2 * s, hipY + 6 * s, hipX - 12 * s - flutter, hipY + 1 * s);
+      ctx.quadraticCurveTo(shX - 10 * s, shY + 14 * s, shX - 6 * s, shY + 1 * s);
+      ctx.closePath();
+      ctx.fillStyle = shirtFill;
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4 * s;
+      ctx.stroke();
+
+      // Subtle shirt fold sketch lines
+      ctx.strokeStyle = 'rgba(42, 39, 36, 0.35)';
+      ctx.lineWidth = 1 * s;
+      ctx.beginPath();
+      ctx.moveTo(shX - 2 * s, shY + 11 * s);
+      ctx.quadraticCurveTo(hipX - 3 * s, hipY - 5 * s, hipX - 7 * s, hipY);
+      ctx.stroke();
+
+      // Front leg (rich dark charcoal trousers, seamless knee)
+      drawContinuousLeg(hipX + 1 * s, hipY, legFront.mx, legFront.my, legFront.ex, legFront.ey, 6.8 * s, 5.5 * s, 4.0 * s, pantFill, ink, 1.3 * s);
+      drawShoe(legFront.ex, legFront.ey, pose.legA.hip - pose.legA.knee, s, '#F5F2EC', ink);
+
+      // Head & neck
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.35 * s;
+      ctx.fillStyle = '#FBF7F0';
+      ctx.beginPath();
+      ctx.arc(headX, headY, 8.6 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Expressive tousled charcoal hair streaming in breeze
+      const hairWave = Math.sin(t * 12) * 3.2 * s;
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(headX - 1.5 * s, headY - 1.5 * s, 8.8 * s, Math.PI * 0.72, Math.PI * 2.02);
+      ctx.quadraticCurveTo(headX + 5 * s, headY - 6 * s, headX - 2 * s, headY - 2 * s);
+      ctx.quadraticCurveTo(headX - 14 * s, headY - 6 * s + hairWave, headX - 18 * s, headY - 1 * s + hairWave * 0.7);
+      ctx.quadraticCurveTo(headX - 12 * s, headY + 2 * s, headX - 6 * s, headY + 3 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fine ink hair wisps
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.15 * s;
+      ctx.beginPath();
+      ctx.moveTo(headX - 7 * s, headY - 5 * s);
+      ctx.quadraticCurveTo(headX - 15 * s, headY - 9 * s + hairWave, headX - 21 * s, headY - 5 * s + hairWave);
+      ctx.stroke();
+
+      // Front arm (seamless sleeve + forearm)
+      drawContinuousLeg(shX + 1 * s, shY + 2 * s, armFront.mx, armFront.my, armFront.ex, armFront.ey, 4.4 * s, 3.3 * s, 2.2 * s, shirtFill, ink, 1.25 * s);
+
+      ctx.restore();
+    }
+
+    function drawShoe(x, y, ang, s, fill, stroke) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-ang * 0.35);
+      ctx.beginPath();
+      ctx.ellipse(3.5 * s, 1.5 * s, 6.2 * s, 2.8 * s, 0, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.2 * s;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    //  THEME 2: MIDNIGHT LUMINOUS SILHOUETTE (暗夜追光剪影风)
+    // =========================================================================
+    function renderNight(t, dt) {
+      const gY = getGroundY();
+      const scale = Math.min(Math.max(Math.min(W, H) / 720, 0.68), 1.12);
+
+      // Deep serene midnight sky
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#05080F');
+      bgGrad.addColorStop(0.52, '#0A101E');
+      bgGrad.addColorStop(0.55, '#070B14');
+      bgGrad.addColorStop(1, '#04060B');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft breathing indigo-cyan ambient horizon glow
+      const pulse = 0.88 + 0.12 * Math.sin(t * 1.4);
+      const glow = ctx.createRadialGradient(W * 0.5, gY, 8, W * 0.5, gY, Math.min(W * 0.52, 460));
+      glow.addColorStop(0, `rgba(115, 178, 255, ${0.22 * pulse})`);
+      glow.addColorStop(0.35, `rgba(62, 108, 196, ${0.10 * pulse})`);
+      glow.addColorStop(1, 'rgba(8, 11, 18, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Twinkling starfield above horizon
+      nightStars.forEach(st => {
+        const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * st.spd + st.tw));
+        ctx.fillStyle = `rgba(218, 234, 255, ${a})`;
+        ctx.beginPath();
+        ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Occasional delicate shooting star
+      if (!shootingStar && Math.random() < 0.004) {
+        shootingStar = {
+          x: W * (0.25 + Math.random() * 0.55),
+          y: H * (0.08 + Math.random() * 0.2),
+          vx: -380 - Math.random() * 160,
+          vy: 110 + Math.random() * 60,
+          life: 1
+        };
+      }
+      if (shootingStar) {
+        shootingStar.x += shootingStar.vx * dt;
+        shootingStar.y += shootingStar.vy * dt;
+        shootingStar.life -= dt * 1.3;
+        if (shootingStar.life <= 0) {
+          shootingStar = null;
+        } else {
+          const sg = ctx.createLinearGradient(
+            shootingStar.x, shootingStar.y,
+            shootingStar.x - shootingStar.vx * 0.18, shootingStar.y - shootingStar.vy * 0.18
+          );
+          sg.addColorStop(0, `rgba(235, 245, 255, ${shootingStar.life * 0.85})`);
+          sg.addColorStop(1, 'rgba(130, 190, 255, 0)');
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(shootingStar.x, shootingStar.y);
+          ctx.lineTo(shootingStar.x - shootingStar.vx * 0.18, shootingStar.y - shootingStar.vy * 0.18);
+          ctx.stroke();
+        }
+      }
+
+      // Luminous horizon beam + soft vertical reflection
+      const beamGrad = ctx.createLinearGradient(0, gY, W, gY);
+      beamGrad.addColorStop(0, 'rgba(110, 175, 255, 0.04)');
+      beamGrad.addColorStop(0.25, 'rgba(155, 208, 255, 0.42)');
+      beamGrad.addColorStop(0.5, 'rgba(235, 248, 255, 0.95)');
+      beamGrad.addColorStop(0.75, 'rgba(155, 208, 255, 0.42)');
+      beamGrad.addColorStop(1, 'rgba(110, 175, 255, 0.04)');
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(120, 190, 255, 0.85)';
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, gY);
+      ctx.lineTo(W, gY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Emit flowing luminous light-trail & stardust behind runner
+      for (let k = 0; k < 2; k++) {
+        nightTrail.push({
+          x: W * 0.5 - (6 + Math.random() * 14) * scale,
+          y: gY + runner.y - (8 + Math.random() * 52) * scale,
+          vx: -110 - Math.random() * 125,
+          vy: (Math.random() - 0.5) * 18,
+          r: 0.7 + Math.random() * 1.7,
+          life: 1,
+          cyan: Math.random() > 0.35
+        });
+      }
+
+      // Flowing silky light ribbons behind runner
+      ctx.save();
+      for (let r = 0; r < 3; r++) {
+        const yOff = (14 + r * 16) * scale;
+        const rg = ctx.createLinearGradient(W * 0.5, gY, W * 0.5 - 240 * scale, gY);
+        rg.addColorStop(0, `rgba(185, 228, 255, ${0.42 - r * 0.1})`);
+        rg.addColorStop(0.5, `rgba(105, 175, 255, ${0.18 - r * 0.04})`);
+        rg.addColorStop(1, 'rgba(105, 175, 255, 0)');
+        ctx.strokeStyle = rg;
+        ctx.lineWidth = (1.6 - r * 0.35) * scale;
+        ctx.beginPath();
+        for (let i = 0; i <= 32; i++) {
+          const px = W * 0.5 - i * 7.5 * scale;
+          const wave = Math.sin(t * 7 - i * 0.32 + r * 1.9) * (3 + i * 0.25) * scale;
+          const py = gY + runner.y * Math.max(0, 1 - i / 18) - yOff + wave;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Update & draw stardust trail
+      for (let i = nightTrail.length - 1; i >= 0; i--) {
+        const p = nightTrail[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt + Math.sin(t * 5 + p.x * 0.04) * 8 * dt;
+        p.life -= dt * 0.92;
+        if (p.life <= 0) { nightTrail.splice(i, 1); continue; }
+        ctx.fillStyle = p.cyan
+          ? `rgba(145, 215, 255, ${p.life * 0.8})`
+          : `rgba(240, 248, 255, ${p.life * 0.9})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cursor interactive stardust
+      for (let i = nightCursorSparks.length - 1; i >= 0; i--) {
+        const p = nightCursorSparks[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * 1.4;
+        if (p.life <= 0) { nightCursorSparks.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(175, 224, 255, ${p.life * 0.8})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mirror reflection cleanly anchored right beneath the horizon beam
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, gY + 1, W, H - gY);
+      ctx.clip();
+      ctx.translate(0, gY);
+      ctx.scale(1, -0.42);
+      ctx.translate(0, -gY);
+      ctx.globalAlpha = 0.24;
+      drawNightRunner(W * 0.5, gY + runner.y, scale, t, false);
+      ctx.restore();
+
+      // Main glowing runner silhouette
+      drawNightRunner(W * 0.5, gY + runner.y, scale, t, true);
+    }
+
+    function drawNightRunner(cx, groundY, s, t, withGlow) {
+      const pose = computePose(runner.phase, !runner.onGround, runner.vy);
+      const hipX = cx;
+      const hipY = groundY - 40 * s + pose.bounce * s;
+      const shX = hipX + Math.sin(pose.lean) * 25 * s;
+      const shY = hipY - Math.cos(pose.lean) * 25 * s;
+      const headX = shX + Math.sin(pose.lean * 1.1) * 12 * s;
+      const headY = shY - Math.cos(pose.lean * 1.1) * 12 * s;
+
+      const legBack = solveLimb(hipX - 1 * s, hipY, 21 * s, 20 * s, pose.legB.hip, pose.legB.knee);
+      const legFront = solveLimb(hipX + 1 * s, hipY, 21 * s, 20 * s, pose.legA.hip, pose.legA.knee);
+      const armBack = solveLimb(shX - 1 * s, shY + 2 * s, 14 * s, 13 * s, pose.armB.shoulder, pose.armB.elbow);
+      const armFront = solveLimb(shX + 1 * s, shY + 2 * s, 14 * s, 13 * s, pose.armA.shoulder, pose.armA.elbow);
+
+      ctx.save();
+      if (withGlow) {
+        ctx.shadowColor = 'rgba(135, 205, 255, 0.95)';
+        ctx.shadowBlur = 16 * s;
+      }
+      const white = '#F4F9FF';
+      const dimWhite = '#BFDFFF';
+
+      // Flowing luminous hair ribbon
+      const wv = Math.sin(t * 11) * 4 * s;
+      ctx.strokeStyle = 'rgba(205, 234, 255, 0.85)';
+      ctx.lineWidth = 3.2 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(headX - 3 * s, headY - 2 * s);
+      ctx.quadraticCurveTo(headX - 16 * s, headY - 5 * s + wv, headX - 28 * s, headY + 1 * s - wv * 0.5);
+      ctx.stroke();
+
+      // Back limbs
+      drawTaperedLimb(shX, shY + 2 * s, armBack.mx, armBack.my, 3.0 * s, 2.3 * s, dimWhite);
+      drawTaperedLimb(armBack.mx, armBack.my, armBack.ex, armBack.ey, 2.2 * s, 1.5 * s, dimWhite);
+      drawTaperedLimb(hipX, hipY, legBack.mx, legBack.my, 4.3 * s, 3.2 * s, dimWhite);
+      drawTaperedLimb(legBack.mx, legBack.my, legBack.ex, legBack.ey, 3.0 * s, 1.8 * s, dimWhite);
+
+      // Sleek torso & fluttering hem
+      ctx.beginPath();
+      ctx.moveTo(shX - 4 * s, shY);
+      ctx.lineTo(shX + 5 * s, shY + 1 * s);
+      ctx.lineTo(hipX + 4 * s, hipY + 2 * s);
+      ctx.lineTo(hipX - 9 * s, hipY + 3 * s + Math.sin(t * 12) * 1.5 * s);
+      ctx.closePath();
+      ctx.fillStyle = white;
+      ctx.fill();
+
+      // Front limbs
+      drawTaperedLimb(hipX, hipY, legFront.mx, legFront.my, 4.6 * s, 3.3 * s, white);
+      drawTaperedLimb(legFront.mx, legFront.my, legFront.ex, legFront.ey, 3.2 * s, 1.9 * s, white);
+      drawTaperedLimb(shX, shY + 2 * s, armFront.mx, armFront.my, 3.2 * s, 2.4 * s, white);
+      drawTaperedLimb(armFront.mx, armFront.my, armFront.ex, armFront.ey, 2.3 * s, 1.6 * s, white);
+
+      // Head
+      ctx.fillStyle = white;
+      ctx.beginPath();
+      ctx.arc(headX, headY, 6.8 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    //  THEME 3: REFINED INDIE PIXEL GEEK (精致像素极客风)
+    // =========================================================================
+    // Handcrafted pixel-art runner (16x20 grid, 4 crisp stride frames + jump)
+    // Legend: .=empty, H=hair, h=hairLight, S=skin, E=eye, R=scarf, r=scarfDark, W=shirt, w=shirtShade, P=pants, K=shoe
+    const PIXEL_PAL = {
+      H: '#2E231D',
+      h: '#594236',
+      S: '#F4D5B8',
+      E: '#1C1A18',
+      R: '#E4544C',
+      r: '#C43B34',
+      W: '#FFFFFF',
+      w: '#DCE2DF',
+      P: '#2E3436',
+      K: '#1B1F21'
+    };
+
+    const PIXEL_HEAD_BODY = [
+      '......HHHHH.....',
+      '.....HHhHHHH....',
+      '....HHHHHHHHH...',
+      '....HHHSSSSSH...',
+      '....HHSSSSESH...',
+      '.....HSSSSSS....',
+      '......SSSSS.....',
+      '.....RRRRRR.....',
+      '.....RWWWWw.....',
+      '....WWWWWWW.....',
+      '....wWWWWWw.....',
+      '.....WWWWw......',
+      '.....PPPPP......'
+    ];
+
+    const PIXEL_LEGS = [
+      // Frame 0: wide stride
+      [
+        '....PPP.PPP.....',
+        '...PP....PPP....',
+        '..PP......PP....',
+        '.KK.......KKK...',
+        '................'
+      ],
+      // Frame 1: passing
+      [
+        '.....PPPPP......',
+        '.....PP.PP......',
+        '.....PP..PP.....',
+        '....KKK..KK.....',
+        '................'
+      ],
+      // Frame 2: opposite stride
+      [
+        '....PPP.PPP.....',
+        '....PP...PP.....',
+        '...PP.....PP....',
+        '...KKK....KK....',
+        '................'
+      ],
+      // Frame 3: recoil / high-point
+      [
+        '.....PPPPP......',
+        '....PP..PP......',
+        '....PP..PP......',
+        '....KK..KKK.....',
+        '................'
+      ],
+      // Frame 4: Jump pose
+      [
+        '....PP...PPP....',
+        '...PP.....PP....',
+        '...KK.....KKK...',
+        '................',
+        '................'
+      ]
+    ];
+
+    const PIXEL_SCARF_TAILS = [
+      [[0,7],[1,7],[2,7],[3,7],[4,7],[1,8],[2,8],[3,8]],
+      [[0,6],[1,6],[2,7],[3,7],[4,7],[2,8],[3,8],[4,8]],
+      [[0,8],[1,8],[2,7],[3,7],[4,7],[1,7],[2,8],[3,8]],
+      [[0,7],[1,6],[2,6],[3,7],[4,7],[2,7],[3,8],[4,8]]
+    ];
+
+    function renderPixel(t, dt) {
+      const gY = getGroundY();
+      const px = Math.max(4, Math.round(Math.min(W, H) / 122)); // Crisp integer pixel size
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#F3F6F4';
+      ctx.fillRect(0, 0, W, H);
+
+      const snap = v => Math.round(v / px) * px;
+      const groundRow = snap(gY);
+      const margin = snap(Math.max(24, W * 0.07));
+
+      // Geometric pixel mountains in slow parallax
+      const drawPixelMtn = (peakX, peakH, color) => {
+        ctx.fillStyle = color;
+        for (let step = 0; step < peakH; step++) {
+          const y = groundRow - (step + 1) * px;
+          const xL = snap(peakX) - (peakH - step) * px;
+          const xR = snap(peakX) + (peakH - step) * px;
+          if (xL > margin && xL < W - margin) ctx.fillRect(xL, y, px, px);
+          if (xR > margin && xR < W - margin && step < peakH - 1) ctx.fillRect(xR, y, px, px);
+        }
+        const tx = snap(peakX);
+        if (tx > margin && tx < W - margin) {
+          ctx.fillRect(tx, groundRow - (peakH + 1) * px, px, px);
+        }
+      };
+
+      const span = Math.max(W, 800);
+      const mShift = (t * 22) % span;
+      [0.18, 0.44, 0.78, 1.05].forEach((u, idx) => {
+        let mx = (u * span - mShift + span * 2) % span;
+        const h = idx % 2 === 0 ? 15 : 11;
+        drawPixelMtn(mx, h, '#BFCBC3');
+      });
+
+      // Minimal outlined pixel clouds
+      pixelClouds.forEach(c => {
+        c.x -= c.spd * dt;
+        if (c.x < -0.15) c.x = 1.15;
+        const cx = snap(c.x * W);
+        const cy = snap(c.y * H);
+        const cloudShape = [
+          '...XXXX...',
+          '..X....X..',
+          '.X......XX',
+          'X........X',
+          '.XXXXXXXX.'
+        ];
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(cx + px, cy + px, 8 * px, 3 * px);
+        ctx.fillStyle = '#9BA9A1';
+        cloudShape.forEach((row, ry) => {
+          for (let rx = 0; rx < row.length; rx++) {
+            if (row[rx] === 'X') ctx.fillRect(cx + rx * px, cy + ry * px, px, px);
+          }
+        });
+      });
+
+      // Crisp scrolling dotted pixel horizon
+      const dotPeriod = 4 * px;
+      const dShift = Math.floor(t * 140 / px) * px % dotPeriod;
+      ctx.fillStyle = '#899890';
+      for (let x = margin - dShift; x < W - margin; x += dotPeriod) {
+        if (x >= margin && x < W - margin - px) {
+          ctx.fillRect(snap(x), groundRow, px * 2, px);
+        }
+      }
+
+      // Tiny pixel grass tufts scrolling along the horizon
+      const tuftPeriod = 46 * px;
+      const tShift = Math.floor(t * 140 / px) * px % tuftPeriod;
+      ctx.fillStyle = '#73917F';
+      for (let x = margin + 12 * px - tShift; x < W - margin; x += tuftPeriod) {
+        const tx = snap(x);
+        if (tx > margin + 2 * px && tx < W - margin - 4 * px) {
+          ctx.fillRect(tx, groundRow - px, px, px);
+          ctx.fillRect(tx + px, groundRow - 2 * px, px, px);
+          ctx.fillRect(tx + 2 * px, groundRow - px, px, px);
+        }
+      }
+
+      // Pixel breeze particles
+      if (Math.random() < 0.22) {
+        pixelParticles.push({
+          x: -6 * px,
+          y: runner.y - (7 + Math.random() * 6) * px,
+          vx: -95 - Math.random() * 65,
+          vy: (Math.random() - 0.5) * 14,
+          life: 1,
+          color: Math.random() < 0.45 ? '#E4544C' : '#B5C2BA'
+        });
+      }
+
+      const baseX = snap(W * 0.5);
+      for (let i = pixelParticles.length - 1; i >= 0; i--) {
+        const p = pixelParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * 1.5;
+        if (p.life <= 0) { pixelParticles.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, p.life * 1.2);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(snap(baseX + p.x), snap(groundRow + p.y), px, px);
+      }
+      ctx.globalAlpha = 1;
+
+      // Pixel ground shadow
+      const shW = runner.onGround ? 8 * px : 5 * px;
+      ctx.fillStyle = 'rgba(40, 52, 45, 0.14)';
+      ctx.fillRect(snap(baseX - shW / 2), groundRow + 2 * px, shW, px);
+
+      // Draw pixel-art runner!
+      const frameIdx = runner.onGround ? (((Math.floor(runner.phase / (Math.PI * 0.5)) % 4) + 4) % 4) : 4;
+      const scarfIdx = (((Math.floor(t * 10) % 4) + 4) % 4);
+      const bob = runner.onGround ? (frameIdx % 2 === 0 ? -px : 0) : 0;
+      const spriteW = 16 * px;
+      const spriteH = 18 * px;
+      const ox = snap(baseX - spriteW * 0.52);
+      const oy = snap(groundRow + runner.y - spriteH + bob);
+
+      // Scarf tail behind runner
+      PIXEL_SCARF_TAILS[scarfIdx].forEach(([sx, sy], idx) => {
+        ctx.fillStyle = idx % 3 === 0 ? PIXEL_PAL.r : PIXEL_PAL.R;
+        ctx.fillRect(ox + sx * px, oy + sy * px, px, px);
+      });
+
+      // Head + body
+      PIXEL_HEAD_BODY.forEach((row, ry) => {
+        for (let rx = 0; rx < row.length; rx++) {
+          const ch = row[rx];
+          if (ch !== '.' && PIXEL_PAL[ch]) {
+            ctx.fillStyle = PIXEL_PAL[ch];
+            ctx.fillRect(ox + rx * px, oy + ry * px, px, px);
+          }
+        }
+      });
+
+      // Animated pixel arm swing
+      ctx.fillStyle = PIXEL_PAL.S;
+      if (frameIdx === 0 || frameIdx === 4) {
+        ctx.fillRect(ox + 11 * px, oy + 9 * px, px, px);
+        ctx.fillRect(ox + 12 * px, oy + 9 * px, px, px);
+      } else if (frameIdx === 2) {
+        ctx.fillRect(ox + 3 * px, oy + 10 * px, px, px);
+        ctx.fillRect(ox + 11 * px, oy + 10 * px, px, px);
+      } else {
+        ctx.fillRect(ox + 11 * px, oy + 10 * px, px, px);
+      }
+
+      // Animated pixel legs
+      const legRows = PIXEL_LEGS[frameIdx];
+      legRows.forEach((row, ry) => {
+        for (let rx = 0; rx < row.length; rx++) {
+          const ch = row[rx];
+          if (ch !== '.' && PIXEL_PAL[ch]) {
+            ctx.fillStyle = PIXEL_PAL[ch];
+            ctx.fillRect(ox + rx * px, oy + (13 + ry) * px, px, px);
+          }
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    //  THEME 4: JAPANESE SUNLIT COAST FILM (治愈海风胶片风)
+    // =========================================================================
+    function renderCoast(t, dt) {
+      // Clean gallery cream-white border framing the cinematic window
+      ctx.fillStyle = '#FAF9F6';
+      ctx.fillRect(0, 0, W, H);
+
+      const topBand = Math.max(74, H * 0.135);
+      const bottomBand = Math.max(118, H * 0.215);
+      const frameH = Math.max(200, H - topBand - bottomBand);
+      const frameX = W > 1100 ? Math.min(44, W * 0.03) : 0;
+      const frameW = W - frameX * 2;
+      const frameY = topBand;
+
+      ctx.save();
+      // Clip to gallery frame
+      ctx.beginPath();
+      if (frameX > 0) {
+        const rad = 6;
+        ctx.roundRect(frameX, frameY, frameW, frameH, rad);
+      } else {
+        ctx.rect(frameX, frameY, frameW, frameH);
+      }
+      ctx.clip();
+
+      const seaY = frameY + frameH * 0.67;
+      const hillY = frameY + frameH * 0.84;
+
+      // Makoto-Shinkai inspired morning sky gradient
+      const skyGrad = ctx.createLinearGradient(0, frameY, 0, seaY);
+      skyGrad.addColorStop(0, '#6FA5DD');
+      skyGrad.addColorStop(0.45, '#A9CCE8');
+      skyGrad.addColorStop(0.78, '#E7E4DD');
+      skyGrad.addColorStop(1, '#FBE2BE');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(frameX, frameY, frameW, seaY - frameY + 2);
+
+      // Towering sunlit volumetric cumulus clouds with painterly soft radial gradients
+      const cloudShift = (t * 8) % (frameW * 1.4);
+      const drawSoftPuff = (x, y, r, innerCol, outerCol) => {
+        const g = ctx.createRadialGradient(x - r * 0.22, y - r * 0.22, r * 0.1, x, y, r);
+        g.addColorStop(0, innerCol);
+        g.addColorStop(0.68, innerCol);
+        g.addColorStop(1, outerCol);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const drawCumulus = (cx, cy, s) => {
+        const puffs = [
+          [-78, 22, 54], [-38, 6, 62], [8, -28, 68], [52, -6, 58],
+          [94, 18, 46], [-18, -48, 52], [30, -64, 48], [-110, 32, 38]
+        ];
+        // Soft cool-lavender cloud underside
+        puffs.forEach(([px, py, pr]) => {
+          drawSoftPuff(cx + (px + 4) * s, cy + (py + 12) * s, pr * s * 1.06, 'rgba(186, 192, 212, 0.42)', 'rgba(186, 192, 212, 0)');
+        });
+        // Luminous sunlit cream cumulus body
+        puffs.forEach(([px, py, pr]) => {
+          drawSoftPuff(cx + px * s, cy + py * s, pr * s, 'rgba(255, 250, 240, 0.92)', 'rgba(255, 248, 234, 0)');
+        });
+        // Warm golden rim facing the morning sun
+        puffs.forEach(([px, py, pr]) => {
+          drawSoftPuff(cx + (px - 10) * s, cy + (py - 6) * s, pr * s * 0.72, 'rgba(255, 244, 214, 0.65)', 'rgba(255, 244, 214, 0)');
+        });
+      };
+
+      const cScale = Math.min(frameW, frameH * 1.8) / 620;
+      drawCumulus(frameX + frameW * 0.68 - cloudShift * 0.25, seaY - 58 * cScale, cScale * 1.25);
+      drawCumulus(frameX + frameW * 0.16 - cloudShift * 0.14, seaY - 26 * cScale, cScale * 0.62);
+
+      // Rising morning sun & atmospheric bloom
+      const sunX = frameX + frameW * 0.29;
+      const sunY = seaY - 4;
+      const sunHalo = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, frameH * 0.52);
+      sunHalo.addColorStop(0, 'rgba(255, 253, 240, 0.98)');
+      sunHalo.addColorStop(0.14, 'rgba(255, 234, 184, 0.72)');
+      sunHalo.addColorStop(0.42, 'rgba(255, 212, 162, 0.26)');
+      sunHalo.addColorStop(1, 'rgba(255, 212, 162, 0)');
+      ctx.fillStyle = sunHalo;
+      ctx.fillRect(frameX, frameY, frameW, frameH);
+
+      // Tranquil pastel ocean
+      const seaGrad = ctx.createLinearGradient(0, seaY, 0, frameY + frameH);
+      seaGrad.addColorStop(0, '#B9C7D4');
+      seaGrad.addColorStop(0.45, '#95ACC1');
+      seaGrad.addColorStop(1, '#7992AA');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(frameX, seaY, frameW, frameY + frameH - seaY);
+
+      // Shimmering animated sun reflection path across the waves
+      for (let i = 0; i < 26; i++) {
+        const p = i / 25;
+        const ry = seaY + 3 + p * (hillY - seaY);
+        const spread = (18 + p * 85) * (0.85 + 0.15 * Math.sin(t * 2.8 + i * 1.3));
+        const shift = Math.sin(t * 2.1 + i * 1.7) * (4 + p * 8);
+        ctx.fillStyle = `rgba(255, 244, 214, ${(0.72 - p * 0.35) * (0.7 + 0.3 * Math.sin(t * 4.5 + i))})`;
+        ctx.fillRect(sunX - spread * 0.5 + shift, ry, spread, 1.5 + p * 1.5);
+      }
+
+      // Gentle horizontal sea ripples
+      ctx.strokeStyle = 'rgba(255, 252, 245, 0.22)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 16; i++) {
+        const rx = frameX + ((i * 97 + t * 14) % frameW);
+        const ry = seaY + 8 + (i % 7) * ((hillY - seaY) / 7);
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx + 26 + (i % 3) * 14, ry);
+        ctx.stroke();
+      }
+
+      // Foreground sunlit grassy coastal ridge
+      const ridgeYAt = (x) => {
+        const u = (x - frameX) / frameW;
+        return hillY + Math.sin(u * Math.PI * 1.15 - 0.35) * 18 - (u - 0.5) * 24;
+      };
+
+      // Back sunlit meadow body
+      const hillGrad = ctx.createLinearGradient(0, hillY - 25, 0, frameY + frameH);
+      hillGrad.addColorStop(0, '#788055');
+      hillGrad.addColorStop(0.45, '#596342');
+      hillGrad.addColorStop(1, '#3B442E');
+      ctx.beginPath();
+      ctx.moveTo(frameX, frameY + frameH);
+      for (let x = frameX; x <= frameX + frameW; x += 16) {
+        ctx.lineTo(x, ridgeYAt(x));
+      }
+      ctx.lineTo(frameX + frameW, frameY + frameH);
+      ctx.closePath();
+      ctx.fillStyle = hillGrad;
+      ctx.fill();
+
+      // Draw silhouetted coastal runner on the sunlit ridge!
+      const runX = frameX + frameW * 0.58;
+      const runGroundY = ridgeYAt(runX) + 3;
+      const rScale = Math.min(Math.max(frameH / 380, 0.78), 1.24);
+      drawCoastRunner(runX, runGroundY + runner.y * 0.72, rScale, t);
+
+      // Foreground swaying grass blades blowing in sea breeze
+      ctx.lineCap = 'round';
+      coastGrass.forEach(g => {
+        const gx = frameX + g.u * frameW;
+        const gy = ridgeYAt(gx) + 5 + g.shade * 14;
+        const wind = Math.sin(t * 2.7 + g.u * 12 + g.phase) * 7 + 5;
+        ctx.strokeStyle = g.shade > 0.62
+          ? 'rgba(218, 206, 146, 0.72)' // golden sunlit tips
+          : 'rgba(68, 78, 52, 0.82)';
+        ctx.lineWidth = 1.2 + g.shade * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy + 12);
+        ctx.quadraticCurveTo(gx + wind * 0.45, gy - g.h * 0.4, gx + wind, gy - g.h);
+        ctx.stroke();
+      });
+
+      // Warm golden breeze motes / floating dandelion light specks
+      coastMotes.forEach(m => {
+        m.x += m.vx * dt;
+        m.y += m.vy * dt + Math.sin(t * 2 + m.x * 10) * 0.008 * dt;
+        if (m.x < -0.05) { m.x = 1.05; m.y = Math.random(); }
+        if (m.y < 0 || m.y > 1) m.y = Math.random();
+        ctx.fillStyle = `rgba(255, 246, 215, ${m.a})`;
+        ctx.beginPath();
+        ctx.arc(frameX + m.x * frameW, frameY + m.y * frameH, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Subtle warm cinematic sunlight wash
+      const filmWash = ctx.createLinearGradient(sunX, frameY, frameX + frameW, frameY + frameH);
+      filmWash.addColorStop(0, 'rgba(255, 232, 188, 0.14)');
+      filmWash.addColorStop(0.55, 'rgba(255, 240, 220, 0.03)');
+      filmWash.addColorStop(1, 'rgba(40, 55, 78, 0.06)');
+      ctx.fillStyle = filmWash;
+      ctx.fillRect(frameX, frameY, frameW, frameH);
+
+      ctx.restore();
+    }
+
+    function drawCoastRunner(cx, groundY, s, t) {
+      const pose = computePose(runner.phase, !runner.onGround, runner.vy);
+      const hipX = cx;
+      const hipY = groundY - 36 * s + pose.bounce * s * 0.8;
+      const shX = hipX + Math.sin(pose.lean) * 22 * s;
+      const shY = hipY - Math.cos(pose.lean) * 22 * s;
+      const headX = shX + Math.sin(pose.lean * 1.1) * 10.5 * s;
+      const headY = shY - Math.cos(pose.lean * 1.1) * 10.5 * s;
+
+      const legBack = solveLimb(hipX - 1 * s, hipY, 19 * s, 18 * s, pose.legB.hip, pose.legB.knee);
+      const legFront = solveLimb(hipX + 1 * s, hipY, 19 * s, 18 * s, pose.legA.hip, pose.legA.knee);
+      const armBack = solveLimb(shX - 1 * s, shY + 2 * s, 12.5 * s, 12 * s, pose.armB.shoulder, pose.armB.elbow);
+      const armFront = solveLimb(shX + 1 * s, shY + 2 * s, 12.5 * s, 12 * s, pose.armA.shoulder, pose.armA.elbow);
+
+      const skin = '#6A5B56';
+      const dress = '#EFECE6';
+      const dressShade = '#C9C4BE';
+      const hair = '#3A312E';
+
+      ctx.save();
+      // Back arm & leg
+      drawTaperedLimb(shX, shY + 2 * s, armBack.mx, armBack.my, 2.5 * s, 2.0 * s, skin);
+      drawTaperedLimb(armBack.mx, armBack.my, armBack.ex, armBack.ey, 1.9 * s, 1.4 * s, skin);
+      drawTaperedLimb(hipX, hipY, legBack.mx, legBack.my, 3.6 * s, 2.7 * s, '#564945');
+      drawTaperedLimb(legBack.mx, legBack.my, legBack.ex, legBack.ey, 2.5 * s, 1.6 * s, '#564945');
+
+      // Front leg
+      drawTaperedLimb(hipX, hipY, legFront.mx, legFront.my, 3.8 * s, 2.8 * s, skin);
+      drawTaperedLimb(legFront.mx, legFront.my, legFront.ex, legFront.ey, 2.6 * s, 1.6 * s, skin);
+
+      // Fluttering sunlit white summer dress
+      const sway = Math.sin(t * 10.5) * 4 * s;
+      ctx.beginPath();
+      ctx.moveTo(shX - 3.5 * s, shY);
+      ctx.lineTo(shX + 4.5 * s, shY + 1 * s);
+      ctx.quadraticCurveTo(hipX + 7 * s, hipY + 5 * s, hipX + 4 * s, hipY + 13 * s);
+      ctx.quadraticCurveTo(hipX - 6 * s, hipY + 16 * s, hipX - 17 * s - sway, hipY + 11 * s);
+      ctx.quadraticCurveTo(hipX - 8 * s, hipY + 1 * s, shX - 3.5 * s, shY);
+      ctx.closePath();
+      const dGrad = ctx.createLinearGradient(hipX - 16 * s, shY, hipX + 6 * s, hipY + 14 * s);
+      dGrad.addColorStop(0, '#FFF8E8'); // golden rim light facing rising sun on left!
+      dGrad.addColorStop(0.5, dress);
+      dGrad.addColorStop(1, dressShade);
+      ctx.fillStyle = dGrad;
+      ctx.fill();
+
+      // Head & flowing breeze-swept hair
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.arc(headX, headY, 5.8 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.arc(headX - 1 * s, headY - 1 * s, 6.0 * s, Math.PI * 0.65, Math.PI * 1.95);
+      ctx.quadraticCurveTo(headX - 12 * s, headY - 2 * s + sway * 0.6, headX - 18 * s, headY + 3 * s + sway * 0.4);
+      ctx.quadraticCurveTo(headX - 9 * s, headY + 4 * s, headX - 3 * s, headY + 3 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front arm
+      drawTaperedLimb(shX, shY + 2 * s, armFront.mx, armFront.my, 2.6 * s, 2.0 * s, skin);
+      drawTaperedLimb(armFront.mx, armFront.my, armFront.ex, armFront.ey, 2.0 * s, 1.4 * s, skin);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    //  MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTs = performance.now();
+    let elapsed = 0;
+
+    function drawCurrentFrame(dt) {
+      ctx.save();
+      ctx.scale(DPR, DPR);
+      if (currentTheme === 'sketch') {
+        renderSketch(elapsed, dt);
+      } else if (currentTheme === 'night') {
+        renderNight(elapsed, dt);
+      } else if (currentTheme === 'pixel') {
+        renderPixel(elapsed, dt);
+      } else {
+        renderCoast(elapsed, dt);
+      }
+      ctx.restore();
+    }
+
+    function tick(now) {
+      const dt = Math.max(0, Math.min((now - lastTs) / 1000, 0.05));
+      lastTs = now;
+      elapsed += dt;
+
+      // Advance running gait smoothly
+      const cadence = currentTheme === 'pixel' ? 11.2 : 9.6;
+      runner.phase += dt * cadence;
+
+      // Jump physics
+      if (!runner.onGround) {
+        runner.vy += 1620 * dt;
+        runner.y += runner.vy * dt;
+        if (runner.y >= 0) {
+          runner.y = 0;
+          runner.vy = 0;
+          runner.onGround = true;
+          runner.jumpCount = 0;
+        }
+      }
+
+      drawCurrentFrame(dt);
+      requestAnimationFrame(tick);
+    }
+
+    // Initialize theme without flash, paint frame 0 immediately, and start loop
+    applyTheme(currentTheme, false, false);
+    drawCurrentFrame(0.016);
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
